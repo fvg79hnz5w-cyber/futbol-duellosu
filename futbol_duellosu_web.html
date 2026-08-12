@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Futbol Düellosu</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#07111d;color:#fff;font-family:Arial,Helvetica,sans-serif}
+.app{max-width:760px;margin:auto;padding:12px}
+.screen{display:none}.screen.active{display:block}
+.card{background:#0e2035;border:1px solid #27415e;border-radius:20px;padding:16px;margin-bottom:10px}
+.logo{text-align:center;font-weight:1000;font-size:27px;letter-spacing:.5px}.logo span{color:#b8f13e}
+.muted{text-align:center;color:#a9b8ca}.modes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0}
+button{border:0;border-radius:14px;background:#193651;color:#fff;font-weight:900;padding:14px;cursor:pointer}
+button:active{transform:scale(.97)}
+.mode.selected{outline:3px solid #b8f13e;background:#254a68}
+.green{width:100%;background:#b8f13e;color:#081209;font-size:17px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid #35516d;background:#081625;color:#fff}
+.top{display:flex;justify-content:space-between;font-weight:900}
+.club{text-align:center;font-size:25px;font-weight:1000;padding:14px;border-bottom:2px solid #b8f13e}
+.wheel{height:100px;display:grid;place-items:center;position:relative;overflow:hidden;background:#081625;border-radius:15px;margin-top:10px}
+.wheelText{font-size:23px;font-weight:1000}
+.challenge{text-align:center;font-weight:1000;padding:10px}
+.turn{text-align:center;color:#b8f13e;font-weight:900}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.side{background:#081625;border-radius:15px;padding:8px}
+.sideTitle{text-align:center;font-weight:1000;margin-bottom:6px}
+.pitch{height:340px;background:#3858cf;border:2px solid #b8f13e;border-radius:12px;padding:7px;display:flex;flex-direction:column;justify-content:space-around}
+.pos{background:#eef1f5;color:#15202c;border-radius:11px;text-align:center;padding:8px;font-size:10px}
+.filled{background:#0c1826;color:#fff;border:1px solid #b8f13e}
+.choices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:9px}
+.choice{min-height:72px;font-size:12px;padding:8px}
+.small{font-size:10px;color:#c7d4e1}
+.result{text-align:center}.big{font-size:42px;font-weight:1000}.secondary{width:100%;margin-top:8px}
+@media(max-width:430px){.pitch{height:300px}.logo{font-size:23px}.club{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section id="menu" class="screen active">
+<div class="card">
+<div class="logo">⚽ <span>FUTBOL</span> DÜELLOSU</div>
+<p class="muted">Aynı telefonda yan yana oynayın.</p>
+
+<div class="names">
+<input id="name1" value="Mert" maxlength="14">
+<input id="name2" value="Kerem" maxlength="14">
+</div>
+
+<div class="modes" id="modes">
+<button class="mode" data-mode="height">📏 EN UZUN</button>
+<button class="mode" data-mode="short">📐 EN KISA</button>
+<button class="mode" data-mode="age">🎂 EN YAŞLI</button>
+<button class="mode" data-mode="young">🍼 EN GENÇ</button>
+<button class="mode" data-mode="goals">⚽ EN ÇOK GOL</button>
+<button class="mode" data-mode="assists">🎯 EN ÇOK ASİST</button>
+<button class="mode" data-mode="caps">🌍 EN ÇOK MİLLİ MAÇ</button>
+<button class="mode" data-mode="value">💰 EN DEĞERLİ</button>
+</div>
+<button class="green" id="start">OYUNA BAŞLA</button>
+</div>
+</section>
+
+<section id="game" class="screen">
+<div class="card">
+<div class="top"><span id="score">0 - 0</span><span id="round">Tur 1/5</span></div>
+<div class="wheel"><div class="wheelText" id="wheelText">🎰 TAKIM SEÇİLİYOR...</div></div>
+<div class="club" id="club">—</div>
+<div class="challenge" id="challenge">—</div>
+<div class="turn" id="turn">—</div>
+
+<div class="duel">
+<div class="side"><div class="sideTitle" id="side1">MERT</div><div class="pitch" id="pitch1"></div></div>
+<div class="side"><div class="sideTitle" id="side2">KEREM</div><div class="pitch" id="pitch2"></div></div>
+</div>
+<div id="choices" class="choices"></div>
+</div>
+</section>
+
+<section id="result" class="screen">
+<div class="card result">
+<h2 id="resultTitle"></h2>
+<div class="big" id="resultScore"></div>
+<p id="resultText"></p>
+<button class="green" id="next">SONRAKİ TUR</button>
+<button class="secondary" id="home">ANA MENÜ</button>
+</div>
+</section>
+</div>
+
+<script>
+const players=[
+["Courtois",199,34,0,40,5,700],["Rüdiger",190,33,0,30,12,75],["Van Dijk",195,35,0,25,20,75],
+["Haaland",195,26,300,35,30,40],["Mbappé",178,27,300,40,45,90],["Kane",188,33,0,35,25,110],
+["Donnarumma",196,27,0,30,8,65],["Neuer",193,40,0,20,8,100],["Lewandowski",187,38,0,25,25,160],
+["Modrić",172,40,0,15,80,190],["De Bruyne",181,35,0,25,120,110],["Salah",175,34,0,30,100,110],
+["Bellingham",186,23,0,35,35,40],["Vinícius Jr.",176,26,0,35,50,35],["Rodri",191,30,0,30,30,55],
+["Alisson",191,33,0,30,5,75],["Džeko",193,40,0,10,20,135],["Pepe",188,43,0,10,10,135],
+["Giroud",193,39,0,15,20,140],["Ibrahimović",195,44,0,5,30,120],["Osimhen",186,27,0,30,12,40],
+["Lukaku",191,33,0,30,35,120],["Rice",188,27,0,25,25,50],["Saliba",193,25,0,25,5,30],
+["Saka",178,25,0,30,55,40],["Yamal",180,19,0,20,35,20],["Musiala",184,23,0,25,45,30],
+["Onana",190,30,0,25,5,35]
+];
+const clubs=["Real Madrid","Barcelona","Manchester City","Liverpool","Arsenal","Chelsea","PSG","Bayern Münih","Inter","Milan","Juventus","Atletico Madrid","Galatasaray","Fenerbahçe","Beşiktaş","Ajax"];
+const positions=["KLC","DEF","ORT","SNT"];
+const modeNames={height:"EN UZUN BOYLU KADROYU KUR!",short:"EN KISA BOYLU KADROYU KUR!",age:"EN YAŞLI KADROYU KUR!",young:"EN GENÇ KADROYU KUR!",goals:"EN ÇOK GOL ATAN KADROYU KUR!",assists:"EN ÇOK ASİST YAPAN KADROYU KUR!",caps:"EN ÇOK MİLLİ MAÇ OYNAYAN KADROYU KUR!",value:"EN DEĞERLİ KADROYU KUR!"};
+let mode=null,round=1,turn=0,scores=[0,0],teams=[[],[]],names=["Mert","Kerem"];
+
+const $=x=>document.getElementById(x);
+function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active")}
+function metric(p){
+ if(mode==="height")return p[1]; if(mode==="short")return -p[1]; if(mode==="age")return p[2]; if(mode==="young")return -p[2];
+ if(mode==="goals")return p[3]; if(mode==="assists")return p[5]; if(mode==="caps")return p[6]; return p[4];
+}
+function visibleMetric(p){return (mode==="short"||mode==="young")?-metric(p):metric(p)}
+function unit(){return ({height:"cm",short:"cm",age:"yaş",young:"yaş",goals:"gol",assists:"asist",caps:"maç",value:"puan"})[mode]}
+
+document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll(".mode").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");mode=b.dataset.mode;
+}));
+
+$("start").addEventListener("click",()=>{
+ if(!mode){alert("Önce bir mod seçmelisin.");return}
+ names=[$("name1").value.trim()||"Mert",$("name2").value.trim()||"Kerem"];
+ $("side1").textContent=names[0].toUpperCase();$("side2").textContent=names[1].toUpperCase();
+ round=1;scores=[0,0];show("game");newRound();
+});
+
+function newRound(){
+ teams=[[],[]];turn=0;
+ $("round").textContent="Tur "+round+"/5";$("score").textContent=scores[0]+" - "+scores[1];
+ $("challenge").textContent=modeNames[mode];
+ spinTeam();
+}
+function spinTeam(){
+ const final=clubs[Math.floor(Math.random()*clubs.length)];
+ const steps=12;let i=0;
+ const timer=setInterval(()=>{
+  $("wheelText").textContent="🎰 "+clubs[Math.floor(Math.random()*clubs.length)];
+  i++;
+  if(i>=steps){clearInterval(timer);$("wheelText").textContent="🛑 DURDU!";$("club").textContent="⚽ "+final;setTimeout(nextChoice,350)}
+ },90);
+}
+function render(){
+ for(let t=0;t<2;t++){
+  $("pitch"+(t+1)).innerHTML=positions.map(pos=>{
+   const q=teams[t].find(z=>z.pos===pos);
+   return `<div class="pos ${q?"filled":""}">${q?pos+"<br><b>"+q.p[0]+"</b><br>"+visibleMetric(q.p)+" "+unit():pos}</div>`;
+  }).join("");
+ }
+ $("score").textContent=scores[0]+" - "+scores[1];
+}
+function nextChoice(){
+ if(teams[turn].length>=4){finish();return}
+ $("turn").textContent="Sıra: "+names[turn]+" • "+positions[teams[turn].length];
+ const pool=[...players].sort(()=>Math.random()-.5).slice(0,3);
+ $("choices").innerHTML="";
+ pool.forEach(p=>{
+  const b=document.createElement("button");b.className="choice";
+  b.innerHTML="<b>"+p[0]+"</b><br><span class='small'>"+p[1]+" cm • "+p[2]+" yaş • "+p[5]+" asist</span>";
+  b.onclick=()=>pick(p);$("choices").appendChild(b);
+ });
+}
+function pick(p){
+ teams[turn].push({pos:positions[teams[turn].length],p});
+ render();
+ if(teams[0].length===4&&teams[1].length===4){finish();return}
+ turn=1-turn;nextChoice();
+}
+function finish(){
+ let a=teams[0].reduce((n,x)=>n+metric(x.p),0),b=teams[1].reduce((n,x)=>n+metric(x.p),0);
+ if(mode==="short"||mode==="young"){a=-a;b=-b}
+ if(a>b)scores[0]++;else if(b>a)scores[1]++;
+ $("resultTitle").textContent=a===b?"BERABERE!":a>b?names[0]+" TURU KAZANDI!":names[1]+" TURU KAZANDI!";
+ $("resultScore").textContent=a+" - "+b;$("resultText").textContent="Genel skor: "+scores[0]+" - "+scores[1];
+ $("next").textContent=round===5?"MAÇ SONUCU":"SONRAKİ TUR";show("result");
+}
+$("next").onclick=()=>{
+ if(round>=5){$("resultTitle").textContent=scores[0]===scores[1]?"🏆 MAÇ BERABERE!":scores[0]>scores[1]?"🏆 "+names[0]+" ŞAMPİYON!":"🏆 "+names[1]+" ŞAMPİYON!";$("resultScore").textContent=scores[0]+" - "+scores[1];$("resultText").textContent="5 tur tamamlandı.";return}
+ round++;show("game");newRound();
+};
+$("home").onclick=()=>location.reload();
+</script>
+</body>
+</html>
